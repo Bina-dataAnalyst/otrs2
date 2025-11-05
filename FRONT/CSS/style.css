@@ -1,0 +1,320 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f4f7fa;
+  color: #333;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 1rem;
+  color: #2c3e50;
+}
+
+#breadcrumb {
+  background: #007bcc;
+  color: white;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  font-size: 1.1rem;
+}
+
+/* === ГЛАВНОЕ: ГОРИЗОНТАЛЬНОЕ МЕНЮ === */
+#menu-container {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 16px;
+  padding: 1rem 0;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+#menu-container::-webkit-scrollbar {
+  height: 8px;
+}
+#menu-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+#menu-container::-webkit-scrollbar-thumb {
+  background: #3498db;
+  border-radius: 4px;
+}
+
+/* Колонка */
+.menu-column {
+  min-width: 300px;
+  max-width: 300px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.menu-column.inactive {
+  opacity: 0.5;
+  transform: scale(0.93);
+  filter: grayscale(20%);
+}
+
+.menu-column.active {
+  opacity: 1;
+  transform: scale(1);
+  box-shadow: 0 0 20px rgba(52, 152, 219, 0.4);
+  z-index: 10;
+}
+
+.menu-column h3 {
+  background: #ecf0f1;
+  padding: 1rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #2c3e50;
+  border-bottom: 1px solid #ddd;
+  text-align: center;
+}
+
+.menu-item {
+  padding: 0.95rem 1rem;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  white-space: normal;
+  position: relative;
+}
+
+.menu-item:hover {
+  background: #ebf3fd;
+  padding-left: 1.3rem;
+}
+
+.menu-item.has-submenu::after {
+  content: "→";
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-weight: bold;
+  color: #3498db;
+}
+
+.menu-item.selected {
+  background: #3498db !important;
+  color: white;
+  font-weight: 600;
+}
+
+.menu-item.selected::after {
+  content: "✓";
+  color: white;
+}
+
+/* Форма */
+#form-container {
+  margin-top: 2rem;
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.final-path {
+  background: #e8f5e9;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-family: monospace;
+  font-size: 0.95rem;
+  color: #27ae60;
+}
+
+#form-container h2 {
+  margin-bottom: 1.5rem;
+  color: #2c3e50;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: #34495e;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.file-input {
+  padding: 0.5rem 0;
+}
+
+button {
+  background: #27ae60;
+  color: white;
+  border: none;
+  padding: 0.9rem 1.5rem;
+  font-size: 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #219653;
+}
+
+.hidden { display: none; }
+
+/* === КНОПКА НАЗАД В КОЛОНКЕ === */
+.back-btn {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  background: #f39086;
+  color: white;
+  border: none;
+  /* border-radius: 80%; */
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all 0.2s ease;
+  z-index: 20;
+}
+
+.menu-column:hover .back-btn,
+.menu-column.active .back-btn {
+  opacity: 1;
+}
+
+.back-btn:hover {
+  background: #f78376;
+  transform: scale(1.1);
+}
+
+/* === ХЛЕБНЫЕ КРОШКИ — КЛИКАБЕЛЬНЫЕ === */
+.breadcrumb-path {
+  cursor: pointer;
+  color: #ffffff;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.breadcrumb-path:hover {
+  color: #f39c12;
+}
+
+/* === ПЛАВНЫЙ ПЕРЕХОД К ФОРМЕ === */
+.form-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease-out;
+}
+
+.form-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.form-card {
+  background: white;
+  width: 100%;
+  max-width: 500px;
+  border-radius: 16px 16px 0 0;
+  padding: 1.5rem;
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.2);
+  transform: translateY(100%);
+  transition: transform 0.4s ease-out;
+}
+
+.form-overlay.active .form-card {
+  transform: translateY(0);
+}
+
+/* Кнопка "Назад" в форме */
+.form-back {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #e74c3c;
+  color: white;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.form-back:hover {
+  background: #c0392b;
+  transform: scale(1.1);
+}
+
+/* Адаптив: на ПК — по центру */
+@media (min-width: 768px) {
+  .form-overlay {
+    align-items: center;
+  }
+  .form-card {
+    border-radius: 16px;
+    transform: translateY(100px);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .form-overlay.active .form-card {
+    transform: translateY(0);
+  }
+}

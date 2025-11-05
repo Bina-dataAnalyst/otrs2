@@ -3,6 +3,7 @@
 
 
 const { Pool } = require('pg');
+const crypto = require('crypto');
 require('dotenv').config();
 
 const pool = new Pool({
@@ -171,41 +172,47 @@ function applyCommonBlock(obj) {
 }
 applyCommonBlock(data);
 
+// === ХЭШ-ФУНКЦИЯ ===
+function generateCode(pathArray) {
+  const pathStr = pathArray.join(' → ');
+  const hash = crypto.createHash('md5').update(pathStr).digest('hex');
+  return hash.substring(0, 16); // 16 символов
+}
+
 // === МИГРАЦИЯ ===
 async function migrate() {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-
-    const parentMap = new Map(); // name → id
+    await client.query('TRUNCATE TABLE categories RESTART IDENTITY CASCADE');
 
     async function insertNode(node, parentId = null, currentPath = []) {
       for (const [name, value] of Object.entries(node)) {
         const isLeaf = value === "end";
         const isConsumable = name.includes("бумага") || name.includes("мыло") || name.includes("губки") || name.includes("тряпки");
-        const code = name.toLowerCase().replace(/[^a-zа-я0-9]/g, '_');
 
-        const path = [...currentPath, name];
+        const fullPath = [...currentPath, name];
+        const code = generateCode(fullPath); // УНИКАЛЬНЫЙ ХЭШ
+
         const res = await client.query(
           `INSERT INTO categories (name, parent_id, is_leaf, is_consumable, code, path)
            VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-          [name, parentId, isLeaf, isConsumable, code, path]
+          [name, parentId, isLeaf, isConsumable, code, fullPath]
         );
         const id = res.rows[0].id;
-        parentMap.set(name, id);
 
         if (!isLeaf && typeof value === "object") {
-          await insertNode(value, id, path);
+          await insertNode(value, id, fullPath);
         }
       }
     }
 
     await insertNode(data);
     await client.query('COMMIT');
-    console.log('Миграция завершена! Категории загружены.');
+    console.log('Миграция завершена! Все коды уникальны.');
   } catch (err) {
     await client.query('ROLLBACK');
-    console.error('Ошибка:', err);
+    console.error('Ошибка:', err.message);
   } finally {
     client.release();
   }
